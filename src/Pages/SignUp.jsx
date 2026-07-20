@@ -11,6 +11,8 @@ export default function SignUp() {
   let navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [errorr, setErrorr] = useState(false);
+  const [MessageErrorr, setMessageErrorr] = useState("");
   return (
     <div>
       <Helmet>
@@ -41,16 +43,34 @@ export default function SignUp() {
                   const errorCode = error.code;
                   const errorMessage = error.message;
                   // ..
-                  console.log("error")
-                  console.log(errorCode)
-                  console.log(errorMessage)
+                  setErrorr(true);
+                   switch(errorCode){
+                  case "auth/invalid-email":
+                    setMessageErrorr("wrong email");
+                  break;
+                  case "auth/invalid-credential":
+                     setMessageErrorr("wrong password");
+                  break;
+                  case "auth/too-many-requests":
+                       setMessageErrorr("try later!");
+                  break;
+                  case "auth/missing-password":
+                       setMessageErrorr("enter password");
+                  break;
+                    case "auth/weak-password":
+                       setMessageErrorr("weak password");
+                  break;
+                  default: 
+setMessageErrorr("error");
+                 }
                 });
             }}>Sign up</button>
           <p className="account">
             <Link to="/Signin">Sign In</Link>
           </p>
+          {errorr && <p>{MessageErrorr}</p> }
         </form>
-      </main>{" "}
+      </main>
       <Footer />
     </div>
   );
