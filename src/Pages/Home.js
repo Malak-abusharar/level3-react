@@ -4,6 +4,7 @@ import { Helmet} from 'react-helmet-async';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from "../firebase/Config";
 import { Link } from "react-router-dom";
+
 export default function Home() {
   const [user, loading, error] = useAuthState(auth);
   return (
