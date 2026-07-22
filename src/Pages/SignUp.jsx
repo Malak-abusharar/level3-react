@@ -6,6 +6,7 @@ import { auth } from "../firebase/Config";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { useState } from 'react';
 import { useNavigate } from "react-router";
+import {updateProfile } from "firebase/auth";
 
 export default function SignUp() {
   let navigate = useNavigate();
@@ -13,6 +14,8 @@ export default function SignUp() {
   const [password, setPassword] = useState("");
   const [errorr, setErrorr] = useState(false);
   const [MessageErrorr, setMessageErrorr] = useState("");
+  const [userName, setUserName] = useState("");
+
   return (
     <div>
       <Helmet>
@@ -21,6 +24,12 @@ export default function SignUp() {
       <Header />
       <main>
         <form>
+           <p>Create a new account</p>
+            <input onChange={(eo) => {
+            setUserName(eo.target.value)
+          }
+          }
+           required placeholder="user name" type="text" />
           <input onChange={(eo) => {
             setEmail(eo.target.value)
           }
@@ -35,8 +44,19 @@ export default function SignUp() {
                 .then((userCredential) => {
                   // Signed up
                   const user = userCredential.user;
+                  updateProfile(auth.currentUser, {
+  displayName: userName, photoURL: "https://example.com/jane-q-user/profile.jpg"
+}).then(() => {
+  // Profile updated!
+  // ...
+  console.log("update done")
+}).catch((error) => {
+  // An error occurred
+    console.log("update fail")
+});
                   navigate("/");
                   // ...
+                  console.log(user)
                   console.log("success")
                 })
                 .catch((error) => {
