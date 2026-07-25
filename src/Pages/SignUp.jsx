@@ -7,8 +7,15 @@ import { createUserWithEmailAndPassword } from "firebase/auth";
 import { useState } from 'react';
 import { useNavigate } from "react-router";
 import {updateProfile } from "firebase/auth";
+import { useAuthState } from "react-firebase-hooks/auth";
+import {sendEmailVerification } from "firebase/auth";
 
+//loading
+//not sign in
+//sign in without email verification
+//sign in && email verification 
 export default function SignUp() {
+  const [user, loading, error] = useAuthState(auth);
   let navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -16,6 +23,32 @@ export default function SignUp() {
   const [MessageErrorr, setMessageErrorr] = useState("");
   const [userName, setUserName] = useState("");
 
+  if (loading) {
+      return (
+        <div>
+  <Header/>
+        <main><p>Loading..............</p></main>  
+          <Footer/>
+        </div>
+      );
+    }
+    if(user){
+      if(!user.emailVerified){
+          return (
+      <div>
+        <Header/>
+        <main>
+          <div>
+            <p>we send you an email to verify your account</p>
+            <button className="delete">Send again</button>
+          </div>
+        </main>
+        <Footer/>
+      </div>
+      );
+    }
+    }
+  if(!user){
   return (
     <div>
       <Helmet>
@@ -44,6 +77,12 @@ export default function SignUp() {
                 .then((userCredential) => {
                   // Signed up
                   const user = userCredential.user;
+                  sendEmailVerification(auth.currentUser)
+  .then(() => {
+    // Email verification sent!
+    // ...
+    console.log("email send")
+  });
                   updateProfile(auth.currentUser, {
   displayName: userName, photoURL: "https://example.com/jane-q-user/profile.jpg"
 }).then(() => {
@@ -94,4 +133,5 @@ setMessageErrorr("error");
       <Footer />
     </div>
   );
+}
 }

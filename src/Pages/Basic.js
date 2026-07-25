@@ -19,7 +19,7 @@ export default function Basic() {
     return (
       <div>
 <Header/>
-      <main><p>Initialising User...</p></main>  
+    <main><p>Loading..............</p></main>  
         <Footer/>
       </div>
     );

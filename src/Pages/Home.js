@@ -5,8 +5,58 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from "../firebase/Config";
 import { Link } from "react-router-dom";
 
+//loading
+//not sign in
+//sign in without email verification
+//sign in && email verification 
 export default function Home() {
   const [user, loading, error] = useAuthState(auth);
+  if (loading) {
+    return (
+      <div>
+<Header/>
+      <main><p>Loading..............</p></main>  
+        <Footer/>
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div>
+        <Header/>
+      <main><p>Error: {error}</p></main>  
+        <Footer/>
+      
+      </div>
+    );
+  }
+  if(!user){
+  return(
+    <div>
+      <Header/>
+  <main className='auth'>
+    <p><Link to="/Signin">Sign in</Link> to continue</p>
+    </main>
+      <Footer/>
+    </div>
+);
+  }
+ if(user){
+  if(!user.emailVerified){
+      return (
+          <div>
+            <Header/>
+            <main>
+              <div>
+                <p>we send you an email to verify your account</p>
+                <button className="delete">Send again</button>
+              </div>
+            </main>
+            <Footer/>
+          </div>
+          );
+  }
+  if(user.emailVerified){
   return (
         <>
          <Helmet>
@@ -27,11 +77,9 @@ export default function Home() {
       className="hero-img"
     />
   </main>}
-  {!user && 
-  <main className='auth'>
-    <p><Link to="/Signin">Sign in</Link> to continue</p>
-    </main>}
+
 <Footer/>
     </>
   )
+}}
 }
