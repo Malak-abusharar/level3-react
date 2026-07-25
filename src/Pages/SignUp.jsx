@@ -9,6 +9,7 @@ import { useNavigate } from "react-router";
 import {updateProfile } from "firebase/auth";
 import { useAuthState } from "react-firebase-hooks/auth";
 import {sendEmailVerification } from "firebase/auth";
+import { useEffect } from 'react';
 
 //loading
 //not sign in
@@ -22,7 +23,14 @@ export default function SignUp() {
   const [errorr, setErrorr] = useState(false);
   const [MessageErrorr, setMessageErrorr] = useState("");
   const [userName, setUserName] = useState("");
-
+useEffect(() => {
+      if(user){
+        if(user.emailVerified){
+      navigate("/")
+      }
+      }
+    })
+    
   if (loading) {
       return (
         <div>
