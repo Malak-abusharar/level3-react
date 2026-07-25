@@ -163,3 +163,10 @@ form p{
 .delete:hover{
   color: black;
 }
+
+.light p, span{
+  color: black;
+}
+.light .moment-text {
+  color: black;
+}
