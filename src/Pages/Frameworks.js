@@ -1,31 +1,56 @@
+import Footer from '../component/Footer';
 import Header from "../component/Header";
-import Footer from "../component/Footer";
-import Content from "../component/Content";
+import Content from '../component/Content';
 import { Helmet} from 'react-helmet-async';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from "../firebase/Config";
-
-export default function Frameworks() {
-  const [user, loading, error] = useAuthState(auth);
+export default function Framework() {
+      const [user, loading, error] = useAuthState(auth);
   let navigate = useNavigate();
   useEffect(() => {
-    if(!user){
+    if(!user && !loading){
     navigate("/")
-    }})
+    }
+      if(!user.emailVerified){
+          navigate("/");
+        }
+  })
+
+    if (loading) {
+        return (
+          <div>
+    <Header/>
+          <main><p>Loading..............</p></main>  
+            <Footer/>
+          </div>
+        );
+      }
+      if (error) {
+        return (
+          <div>
+            <Header/>
+          <main><p>Error: {error}</p></main>  
+            <Footer/>
+          
+          </div>
+        );
+      }
+      if(user){
+      
+        if(user.emailVerified){
   return (
-      <>
-      <Helmet>
-        <title>Basic Page</title>
-            <meta
-      name="description"
-      content="Frameworks Page"
-    />
+    <>
+        <Helmet>
+        <title>Framework Page</title>
       </Helmet>
 <Header/>
-      <Content data="Frameworks"/>
+<Content data="Framework"/>
   <Footer/>
-    </>
+</>
   )
+        }
+      }
+
 }
