@@ -32,6 +32,17 @@ export default function SignUp() {
         </div>
       );
     }
+     if (error) {
+        return (
+          <div>
+            <Header/>
+          <main><p>Error: {error}</p></main>  
+            <Footer/>
+          
+          </div>
+        );
+      }
+
     if(user){
       if(!user.emailVerified){
           return (
@@ -40,7 +51,16 @@ export default function SignUp() {
         <main>
           <div>
             <p>we send you an email to verify your account</p>
-            <button className="delete">Send again</button>
+            <button className="delete"
+            onClick={() => {
+                  sendEmailVerification(auth.currentUser)
+  .then(() => {
+    // Email verification sent!
+  console.log("sent again")
+  });
+
+                }
+                }>Send again</button>
           </div>
         </main>
         <Footer/>
