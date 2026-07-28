@@ -6,21 +6,34 @@ import { useNavigate } from "react-router-dom";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth } from "../firebase/Config";
 import Moment from "react-moment";
-import {  deleteUser } from "firebase/auth";
+import { deleteUser } from "firebase/auth";
 
 export default function Basic() {
-  const [user, loading, error] = useAuthState(auth);
+    const [user, loading, error] = useAuthState(auth);
   let navigate = useNavigate();
   useEffect(() => {
     if (!user && !loading) {
       navigate("/");
     }
-     if(user){
-    if (!user.emailVerified) {
-      navigate("/");
+    if (user) {
+      if (!user.emailVerified) {
+        navigate("/");
+      }
     }
-  }
   });
+
+  const deleteBTN = () => {
+    deleteUser(user)
+      .then(() => {
+        // User deleted.
+        console.log("User deleted");
+      })
+      .catch((error) => {
+        // An error ocurred
+        // ...
+        console.log(error);
+      });
+  };
 
   if (loading) {
     return (
@@ -44,6 +57,7 @@ export default function Basic() {
       </div>
     );
   }
+
   if (user) {
     if (user.emailVerified) {
       return (
@@ -73,18 +87,14 @@ export default function Basic() {
                   date={user.metadata.lastSignInTime}
                 />
               </p>
-             <button className="delete"
-          onClick={() => {
-            deleteUser(user).then(() => {
-  // User deleted.
-  console.log("User deleted")
-}).catch((error) => {
-  // An error ocurred
-  // ...
-  console.log(error)
-});
-          }
-          }>Delete Acconut</button>
+              <button
+                className="delete"
+                onClick={() => {
+                  deleteBTN();
+                }}
+              >
+                Delete Acconut
+              </button>
             </div>
           </main>
           <Footer />

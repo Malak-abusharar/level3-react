@@ -10,7 +10,7 @@ import "./SignIn.css";
 import { sendPasswordResetEmail } from "firebase/auth";
 
 export default function SignIn() {
-   let navigate = useNavigate();
+  let navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorr, setErrorr] = useState(false);
@@ -18,6 +18,57 @@ export default function SignIn() {
   const [resetEmail, setResetEmail] = useState(false);
   const [showForm, setShowForm] = useState("");
   const [rsestPassword, setRsestPassword] = useState("");
+
+  const signInBTN = (eo) => {
+    eo.preventDefault();
+    signInWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => {
+        // Signed in
+        const user = userCredential.user;
+        navigate("/");
+        // ...
+        console.log(user);
+        console.log("sign in");
+      })
+      .catch((error) => {
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        console.log(errorMessage)
+        setErrorr(true);
+        switch (errorCode) {
+          case "auth/invalid-email":
+            setMessageErrorr("wrong email");
+            break;
+          case "auth/invalid-credential":
+            setMessageErrorr("wrong password");
+            break;
+          case "auth/too-many-requests":
+            setMessageErrorr("try later!");
+            break;
+          case "auth/missing-password":
+            setMessageErrorr("enter password");
+            break;
+          default:
+            setMessageErrorr("error");
+        }
+      });
+  };
+
+  const resetPassBTN = (eo) => {
+    eo.preventDefault();
+
+    sendPasswordResetEmail(auth, rsestPassword)
+      .then(() => {
+        // Password reset email sent!
+        setResetEmail(true);
+      })
+      .catch((error) => {
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        console.log(errorMessage);
+        console.log(errorCode);
+      });
+  };
 
   return (
     <div>
@@ -27,11 +78,14 @@ export default function SignIn() {
       <Header />
       <main>
         <form>
-          <input onChange={(eo) => {
-            setRsestPassword(eo.target.value)
-          }
-          }
-          required placeholder="email:" type="email"/>
+          <input
+            onChange={(eo) => {
+              setEmail(eo.target.value);
+            }}
+            required
+            placeholder="email"
+            type="email"
+          />
           <input
             onChange={(eo) => {
               setPassword(eo.target.value);
@@ -42,37 +96,7 @@ export default function SignIn() {
           />
           <button
             onClick={(eo) => {
-              eo.preventDefault();
-              signInWithEmailAndPassword(auth, email, password)
-                .then((userCredential) => {
-                  // Signed in
-                  const user = userCredential.user;
-                  navigate("/");
-                  // ...
-                  console.log(user)
-                  console.log("sign in");
-                })
-                .catch((error) => {
-                  const errorCode = error.code;
-                  const errorMessage = error.message;
-                  setErrorr(true);
-                  switch(errorCode){
-                  case "auth/invalid-email":
-                    setMessageErrorr("wrong email");
-                  break;
-                  case "auth/invalid-credential":
-                     setMessageErrorr("wrong password");
-                  break;
-                  case "auth/too-many-requests":
-                       setMessageErrorr("try later!");
-                  break;
-                  case "auth/missing-password":
-                       setMessageErrorr("enter password");
-                  break;
-                  default: 
-setMessageErrorr("error");
-                 }
-                });
+              signInBTN(eo);
             }}
           >
             Sign in
@@ -80,35 +104,45 @@ setMessageErrorr("error");
           <p className="account">
             <Link to="/Signup">Sin Up</Link>
           </p>
-          {errorr && <p>{MessageErrorr}</p> }
-          <p className="reset-pass" onClick={() => {
-            setShowForm("show-reset-password")
-          }
-          }>reset password</p>
+          {errorr && <p>{MessageErrorr}</p>}
+          <p
+            className="reset-pass"
+            onClick={() => {
+              setShowForm("show-reset-password");
+            }}
+          >
+            reset password
+          </p>
         </form>
-         <form className={`reset-password ${showForm}`}>
-          <div className="close" onClick={() => {
-            setShowForm("")
-          }
-          }>X</div>
-          <input required placeholder="email:" type="email"/>
+        <form className={`reset-password ${showForm}`}>
+          <div
+            className="close"
+            onClick={() => {
+              setShowForm("");
+            }}
+          >
+            X
+          </div>
+          <input
+            onChange={(eo) => {
+              setRsestPassword(eo.target.value);
+            }}
+            required
+            placeholder="email:"
+            type="email"
+          />
           <button
-          onClick={(eo) => {
-            eo.preventDefault()
-                    sendPasswordResetEmail(auth, rsestPassword)
-  .then(() => {
-    // Password reset email sent!
-    setResetEmail(true);
-  })
-  .catch((error) => {
-    const errorCode = error.code;
-    const errorMessage = error.message;
-    console.log(errorMessage)
-  });
-          }
-          }>Reset Password</button>
-{resetEmail && <p className="reset-email">Please check your email to reset your password</p>
-}
+            onClick={(eo) => {
+              resetPassBTN(eo);
+            }}
+          >
+            Reset Password
+          </button>
+          {resetEmail && (
+            <p className="reset-email">
+              Please check your email to reset your password
+            </p>
+          )}
         </form>
       </main>
       <Footer />

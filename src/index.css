@@ -31,9 +31,9 @@ html {
 *:after {
   box-sizing: inherit;
 } 
-body {
+/* body {
   padding-bottom: 80px;
-}
+} */
 
 
 /* Sign-in - Sign-up */
